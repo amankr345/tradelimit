@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>TradePRO</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#0d1117;
+  --bg1:#111820;
+  --bg2:#18202e;
+  --bg3:#1e2a3a;
+  --bg4:#243044;
+  --b1:#253040;
+  --b2:#2e3d55;
+  --text:#e2e8f0;
+  --t2:#7a99bb;
+  --t3:#3d5470;
+  --green:#00c896;
+  --green2:#1de9b6;
+  --gbg:rgba(0,200,150,.1);
+  --gbr:rgba(0,200,150,.3);
+  --red:#f04f5a;
+  --red2:#ff6b6b;
+  --rbg:rgba(240,79,90,.1);
+  --rbr:rgba(240,79,90,.3);
+  --blue:#4e8cff;
+  --bbg:rgba(78,140,255,.1);
+  --bbr:rgba(78,140,255,.3);
+  --amber:#ffb74d;
+  --abg:rgba(255,183,77,.1);
+  --abr:rgba(255,183,77,.3);
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+  --hdr:56px;
+  --tabs:48px;
+  --nav:64px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;tap-highlight-color:transparent}
+
+html{height:100%;overflow:hidden}
+
+body{
+  background:var(--bg0);
+  color:var(--text);
+  font-family:var(--sans);
+  height:100%;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* ── FIXED HEADER ── */
+.hdr{
+  position:fixed;top:0;left:0;right:0;
+  height:var(--hdr);
+  background:var(--bg1);
+  border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  z-index:200;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.lbox{
+  width:32px;height:32px;
+  background:var(--blue);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:600;color:#fff;
+  flex-shrink:0;
+}
+.ltxt{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text)}
+.ltxt span{color:var(--green2)}
+.live{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--t2)}
+.ldot{width:7px;height:7px;background:var(--green2);border-radius:50%;animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── MARKET TABS ── */
+.mtabs{
+  position:fixed;
+  top:var(--hdr);left:0;right:0;
+  height:var(--tabs);
+  background:var(--bg1);
+  border-bottom:1px solid var(--b1);
+  display:flex;
+  z-index:199;
+}
+.mtab{
+  flex:1;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  color:var(--t3);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all .2s;
+  letter-spacing:.5px;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.mtab.sa{color:var(--text);border-bottom-color:var(--blue)}
+.mtab.ca{color:var(--amber);border-bottom-color:var(--amber)}
+
+/* ── SCROLL AREA ── */
+.scroll-wrap{
+  position:fixed;
+  top:calc(var(--hdr) + var(--tabs));
+  bottom:var(--nav);
+  left:0;right:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+
+/* ── SCREENS ── */
+.scr{display:none;padding:12px 14px 16px}
+.scr.show{display:block;animation:fu .2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;
+  bottom:calc(var(--nav) + 12px);
+  left:50%;transform:translateX(-50%) translateY(8px);
+  background:var(--bg3);border:1px solid var(--b2);
+  color:var(--text);font-family:var(--mono);font-size:12px;
+  padding:9px 20px;border-radius:24px;
+  opacity:0;transition:all .25s;
+  z-index:300;pointer-events:none;white-space:nowrap;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── CARDS ── */
+.card{
+  background:var(--bg1);border:1px solid var(--b1);
+  border-radius:12px;padding:16px;margin-bottom:12px;
+}
+.ctitle{
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  color:var(--t3);letter-spacing:1.2px;text-transform:uppercase;
+  margin-bottom:14px;display:flex;align-items:center;gap:7px;
+}
+.acc{width:3px;height:12px;flex-shrink:0}
+.ab{background:var(--blue)}.ag{background:var(--green)}.ar{background:var(--red)}.aa{background:var(--amber)}
+
+/* ── BUY / SELL ── */
+.bswrap{display:flex;gap:8px;margin-bottom:14px}
+.bsbtn{
+  flex:1;
+  height:48px;
+  border-radius:10px;
+  border:1.5px solid var(--b2);
+  background:transparent;
+  font-family:var(--mono);font-size:13px;font-weight:700;
+  cursor:pointer;color:var(--t3);
+  transition:all .18s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.bsbtn:active{transform:scale(.97)}
+.bsbtn.bon{background:var(--gbg);border-color:var(--gbr);color:var(--green2)}
+.bsbtn.son{background:var(--rbg);border-color:var(--rbr);color:var(--red2)}
+
+/* ── INPUTS ── */
+.flbl{
+  font-size:11px;color:var(--t2);
+  margin-bottom:6px;font-family:var(--mono);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.flbl-h{font-size:10px;color:var(--t3)}
+.iw{position:relative;margin-bottom:12px}
+.ipfx{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:14px;color:var(--t3);
+  pointer-events:none;z-index:1;
+}
+.inp{
+  width:100%;
+  height:48px;
+  background:var(--bg2);
+  border:1px solid var(--b1);
+  border-radius:10px;
+  padding:0 14px 0 30px;
+  color:var(--text);
+  font-family:var(--mono);font-size:15px;
+  outline:none;
+  transition:border .15s;
+  -moz-appearance:textfield;
+  appearance:none;
+  -webkit-appearance:none;
+}
+.inp:focus{border-color:var(--blue);background:var(--bg3)}
+.inp::placeholder{color:var(--t3)}
+
+/* Capital + Margin row */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Trade Amount display */
+.tabox{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bbg);border:1px solid var(--bbr);
+  border-radius:10px;padding:10px 14px;margin-bottom:12px;
+}
+.ta-l{font-family:var(--mono);font-size:9px;color:var(--blue);letter-spacing:.8px;font-weight:600}
+.ta-eq{font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:2px}
+.ta-v{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--blue)}
+
+/* Error */
+.emsg{font-size:11px;color:var(--red2);font-family:var(--mono);margin-top:-8px;margin-bottom:10px;display:none;padding-left:2px}
+.emsg.on{display:block}
+
+/* Action buttons */
+.actrow{display:flex;gap:8px;margin-top:6px}
+.abtn{
+  flex:1;height:48px;
+  border-radius:10px;
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  cursor:pointer;letter-spacing:.3px;
+  border:1px solid var(--b2);
+  background:var(--bg2);color:var(--t2);
+  transition:all .15s;
+}
+.abtn:active{transform:scale(.97)}
+.abtn-r{background:transparent;border-color:var(--b1);color:var(--t3)}
+
+/* ── SUMMARY GRID ── */
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.si{
+  background:var(--bg2);border:1px solid var(--b1);
+  border-radius:10px;padding:12px;text-align:center;
+}
+.si-l{font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:.6px;margin-bottom:5px;text-transform:uppercase}
+.si-v{font-family:var(--mono);font-size:16px;font-weight:600}
+.cg{color:var(--green2)}.cr{color:var(--red2)}.cb{color:var(--blue)}.cam{color:var(--amber)}
+
+/* ── METRICS ── */
+.metgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.met{border-radius:10px;padding:12px}
+.mb{background:var(--bbg);border:1px solid var(--bbr)}.mb .mv{color:var(--blue)}
+.mg2{background:var(--gbg);border:1px solid var(--gbr)}.mg2 .mv{color:var(--green2)}
+.mr2{background:var(--rbg);border:1px solid var(--rbr)}.mr2 .mv{color:var(--red2)}
+.ma{background:var(--abg);border:1px solid var(--abr)}.ma .mv{color:var(--amber)}
+.ml{font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:.5px;margin-bottom:5px;text-transform:uppercase}
+.mv{font-family:var(--mono);font-size:16px;font-weight:600}
+.ms{font-size:10px;color:var(--t3);font-family:var(--mono);margin-top:3px}
+
+/* ── TARGETS ── */
+.tlist{display:flex;flex-direction:column;gap:6px}
+.slrow{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 12px;
+  background:var(--rbg);border:1px solid var(--rbr);border-radius:10px;
+}
+.trow{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 12px;
+  background:var(--bg2);border:1px solid var(--b1);border-radius:10px;
+}
+.tbdg{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  padding:3px 6px;border-radius:5px;
+  width:30px;text-align:center;flex-shrink:0;
+}
+.tbarbg{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.tbar{height:100%;border-radius:3px;transition:width .5s ease}
+.tprice{font-family:var(--mono);font-size:12px;font-weight:600;text-align:right;min-width:80px}
+.tpnl{font-family:var(--mono);font-size:11px;text-align:right;min-width:62px}
+
+/* Note */
+.note{
+  font-family:var(--mono);font-size:10px;color:var(--t3);
+  background:var(--bg2);padding:9px 11px;
+  border-left:2px solid var(--blue);
+  margin-top:10px;line-height:1.7;
+}
+
+/* ── PROBABILITY ── */
+.pb-bg{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.pb{height:100%;border-radius:4px;transition:width .6s ease}
+.pfacts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pf{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 10px;background:var(--bg2);
+  border-radius:7px;border:1px solid var(--b1);
+}
+.pfl{font-family:var(--mono);font-size:10px;color:var(--t3)}
+.pfv{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text)}
+.qpill{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  padding:4px 12px;border-radius:20px;letter-spacing:.5px;
+}
+.qh{background:var(--gbg);color:var(--green2);border:1px solid var(--gbr)}
+.qm{background:var(--abg);color:var(--amber);border:1px solid var(--abr)}
+.ql{background:var(--rbg);color:var(--red2);border:1px solid var(--rbr)}
+
+/* ── EMPTY STATE ── */
+.empty{
+  text-align:center;padding:36px 20px;
+  color:var(--t3);font-family:var(--mono);font-size:12px;line-height:2;
+}
+.eico{font-size:40px;display:block;margin-bottom:12px;opacity:.25}
+
+/* ── HISTORY ── */
+.hrow{background:var(--bg2);border:1px solid var(--b1);border-radius:10px;padding:12px 13px;margin-bottom:8px}
+.htop{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.htag{font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px}
+.hts{background:var(--bbg);color:var(--blue)}.htc{background:var(--abg);color:var(--amber)}
+.hbs{font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px}
+.hbuy{background:var(--gbg);color:var(--green2)}.hsell{background:var(--rbg);color:var(--red2)}
+.hdate{font-family:var(--mono);font-size:10px;color:var(--t3);margin-left:auto}
+.hdel{font-size:16px;color:var(--t3);cursor:pointer;padding:2px 6px;border-radius:4px}
+.hchips{display:flex;gap:5px;flex-wrap:wrap}
+.hchip{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:5px;background:var(--bg3);color:var(--t2)}
+.hchip.g{color:var(--green2)}.hchip.r{color:var(--red2)}.hchip.b{color:var(--blue)}
+.hempty{
+  text-align:center;color:var(--t3);font-family:var(--mono);font-size:11px;
+  padding:24px;background:var(--bg2);border-radius:10px;
+  border:1px dashed var(--b1);line-height:1.8;
+}
+
+/* ── MODE TOGGLE ── */
+.mode-toggle{
+  display:flex;gap:0;margin-bottom:14px;
+  background:var(--bg2);border:1px solid var(--b1);
+  border-radius:10px;padding:3px;
+}
+.mtoggle-btn{
+  flex:1;height:36px;border:none;border-radius:8px;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  cursor:pointer;letter-spacing:.4px;
+  background:transparent;color:var(--t3);
+  transition:all .18s;
+}
+.mtoggle-btn.act{
+  background:var(--blue);color:#fff;
+}
+
+/* Percent input suffix */
+.ipsfx{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:14px;color:var(--t3);
+  pointer-events:none;z-index:1;
+}
+.inp-pct{padding-left:14px;padding-right:28px}
+
+/* RR preview bar */
+.rrbar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg2);border:1px solid var(--b1);
+  border-radius:10px;padding:10px 14px;margin-bottom:12px;
+  font-family:var(--mono);font-size:11px;
+}
+.rrbar-sl{color:var(--red2);flex:1}
+.rrbar-div{color:var(--t3);font-size:13px;font-weight:700}
+.rrbar-tg{color:var(--green2);flex:1;text-align:right}
+.rrbar-ratio{
+  background:var(--bbg);border:1px solid var(--bbr);
+  color:var(--blue);padding:3px 10px;border-radius:6px;
+  font-size:11px;font-weight:700;
+}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  height:var(--nav);
+  background:var(--bg1);border-top:1px solid var(--b1);
+  display:flex;z-index:200;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bni{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;font-family:var(--mono);font-size:10px;
+  color:var(--t3);transition:all .2s;gap:4px;
+  letter-spacing:.4px;user-select:none;-webkit-user-select:none;
+}
+.bni.act{color:var(--blue)}
+.bni-ico{font-size:22px;line-height:1}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">
+    <div class="lbox">RR</div>
+    <div class="ltxt">TRADE<span>PRO</span></div>
+  </div>
+  <div class="live"><span class="ldot"></span>AUTO CALC</div>
+</div>
+
+<!-- MARKET TABS -->
+<div class="mtabs">
+  <div class="mtab sa" id="tab-s" onclick="switchMkt('s')">📈 STOCK ₹</div>
+  <div class="mtab" id="tab-c" onclick="switchMkt('c')">₿ CRYPTO $</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-wrap" id="scroll-wrap">
+
+  <!-- ════ STOCK SCREEN ════ -->
+  <div class="scr show" id="scr-s">
+
+    <div id="calc-s">
+      <div class="card">
+        <div class="ctitle"><span class="acc ab"></span>TRADE SETUP — STOCK ₹</div>
+
+        <div class="bswrap">
+          <button class="bsbtn bon" id="s-buy" onclick="setDir('s','buy')">▲ BUY / LONG</button>
+          <button class="bsbtn" id="s-sell" onclick="setDir('s','sell')">▼ SELL / SHORT</button>
+        </div>
+
+        <div class="flbl">Entry Price <span class="flbl-h">stock ka current price</span></div>
+        <div class="iw"><span class="ipfx">₹</span>
+          <input class="inp" id="s-en" type="number" inputmode="decimal" placeholder="245.50" oninput="calc('s')">
+        </div>
+
+        <!-- MODE TOGGLE -->
+        <div class="mode-toggle">
+          <button class="mtoggle-btn act" id="s-mode-price" onclick="setMode('s','price')">₹ PRICE MODE</button>
+          <button class="mtoggle-btn" id="s-mode-pct" onclick="setMode('s','pct')">% PERCENT MODE</button>
+        </div>
+
+        <!-- PRICE MODE: SL only -->
+        <div id="s-price-fields">
+          <div class="flbl" id="s-sl-lbl">Stop Loss <span class="flbl-h">BUY: SL neeche hona chahiye</span></div>
+          <div class="iw"><span class="ipfx">₹</span>
+            <input class="inp" id="s-sl" type="number" inputmode="decimal" placeholder="242.00" oninput="calc('s')">
+          </div>
+        </div>
+
+        <!-- PCT MODE: SL% + Target% -->
+        <div id="s-pct-fields" style="display:none">
+          <div class="row2">
+            <div>
+              <div class="flbl">Stop Loss % <span class="flbl-h">entry se neeche</span></div>
+              <div class="iw">
+                <input class="inp inp-pct" id="s-slpct" type="number" inputmode="decimal" placeholder="1.0" oninput="calc('s')">
+                <span class="ipsfx">%</span>
+              </div>
+            </div>
+            <div>
+              <div class="flbl">Target % <span class="flbl-h">entry se upar</span></div>
+              <div class="iw">
+                <input class="inp inp-pct" id="s-tgpct" type="number" inputmode="decimal" placeholder="2.0" oninput="calc('s')">
+                <span class="ipsfx">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="rrbar" id="s-rrbar" style="display:none">
+            <span class="rrbar-sl" id="s-rrbar-sl">SL: —</span>
+            <span class="rrbar-div">↔</span>
+            <span class="rrbar-ratio" id="s-rrbar-ratio">—</span>
+            <span class="rrbar-div">↔</span>
+            <span class="rrbar-tg" id="s-rrbar-tg">TGT: —</span>
+          </div>
+        </div>
+
+        <div class="emsg" id="s-sle"></div>
+
+        <div class="row2">
+          <div>
+            <div class="flbl">Capital <span class="flbl-h">₹</span></div>
+            <div class="iw"><span class="ipfx">₹</span>
+              <input class="inp" id="s-cap" type="number" inputmode="decimal" placeholder="5000" oninput="calc('s')">
+            </div>
+          </div>
+          <div>
+            <div class="flbl">Margin <span class="flbl-h">×</span></div>
+            <div class="iw"><span class="ipfx" style="font-size:12px">×</span>
+              <input class="inp" id="s-mg" type="number" inputmode="decimal" placeholder="5" oninput="calc('s')">
+            </div>
+          </div>
+        </div>
+
+        <div class="tabox" id="s-ta" style="display:none">
+          <div>
+            <div class="ta-l">TRADE AMOUNT</div>
+            <div class="ta-eq" id="s-ta-eq"></div>
+          </div>
+          <div class="ta-v" id="s-ta-v"></div>
+        </div>
+
+        <div class="actrow">
+          <button class="abtn" onclick="save('s')">💾 Save Trade</button>
+          <button class="abtn abtn-r" onclick="reset('s')">↺ Reset</button>
+        </div>
+      </div>
+
+      <div id="res-s">
+        <div class="empty"><span class="eico">📊</span>Entry Price, Stop Loss,<br>Capital aur Margin daalein</div>
+      </div>
+    </div>
+
+    <div id="hist-s" style="display:none">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="ctitle" style="margin:0"><span class="acc" style="background:#b39ddb"></span>STOCK HISTORY</div>
+          <button onclick="clearH('s')" style="font-family:var(--mono);font-size:10px;color:var(--red2);background:var(--rbg);border:1px solid var(--rbr);border-radius:7px;padding:5px 12px;cursor:pointer">Clear All</button>
+        </div>
+        <div id="hl-s"></div>
+      </div>
+    </div>
+
+  </div><!-- /scr-s -->
+
+  <!-- ════ CRYPTO SCREEN ════ -->
+  <div class="scr" id="scr-c">
+
+    <div id="calc-c">
+      <div class="card">
+        <div class="ctitle"><span class="acc aa"></span>TRADE SETUP — CRYPTO $</div>
+
+        <div class="bswrap">
+          <button class="bsbtn bon" id="c-buy" onclick="setDir('c','buy')">▲ BUY / LONG</button>
+          <button class="bsbtn" id="c-sell" onclick="setDir('c','sell')">▼ SELL / SHORT</button>
+        </div>
+
+        <div class="flbl">Entry Price <span class="flbl-h">crypto ka current price</span></div>
+        <div class="iw"><span class="ipfx">$</span>
+          <input class="inp" id="c-en" type="number" inputmode="decimal" placeholder="65000" oninput="calc('c')">
+        </div>
+
+        <!-- MODE TOGGLE -->
+        <div class="mode-toggle">
+          <button class="mtoggle-btn act" id="c-mode-price" onclick="setMode('c','price')">$ PRICE MODE</button>
+          <button class="mtoggle-btn" id="c-mode-pct" onclick="setMode('c','pct')">% PERCENT MODE</button>
+        </div>
+
+        <!-- PRICE MODE: SL only -->
+        <div id="c-price-fields">
+          <div class="flbl" id="c-sl-lbl">Stop Loss <span class="flbl-h">BUY: SL neeche hona chahiye</span></div>
+          <div class="iw"><span class="ipfx">$</span>
+            <input class="inp" id="c-sl" type="number" inputmode="decimal" placeholder="64000" oninput="calc('c')">
+          </div>
+        </div>
+
+        <!-- PCT MODE: SL% + Target% -->
+        <div id="c-pct-fields" style="display:none">
+          <div class="row2">
+            <div>
+              <div class="flbl">Stop Loss % <span class="flbl-h">entry se neeche</span></div>
+              <div class="iw">
+                <input class="inp inp-pct" id="c-slpct" type="number" inputmode="decimal" placeholder="1.0" oninput="calc('c')">
+                <span class="ipsfx">%</span>
+              </div>
+            </div>
+            <div>
+              <div class="flbl">Target % <span class="flbl-h">entry se upar</span></div>
+              <div class="iw">
+                <input class="inp inp-pct" id="c-tgpct" type="number" inputmode="decimal" placeholder="2.0" oninput="calc('c')">
+                <span class="ipsfx">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="rrbar" id="c-rrbar" style="display:none">
+            <span class="rrbar-sl" id="c-rrbar-sl">SL: —</span>
+            <span class="rrbar-div">↔</span>
+            <span class="rrbar-ratio" id="c-rrbar-ratio">—</span>
+            <span class="rrbar-div">↔</span>
+            <span class="rrbar-tg" id="c-rrbar-tg">TGT: —</span>
+          </div>
+        </div>
+
+        <div class="emsg" id="c-sle"></div>
+
+        <div class="row2">
+          <div>
+            <div class="flbl">Capital <span class="flbl-h">$</span></div>
+            <div class="iw"><span class="ipfx">$</span>
+              <input class="inp" id="c-cap" type="number" inputmode="decimal" placeholder="1000" oninput="calc('c')">
+            </div>
+          </div>
+          <div>
+            <div class="flbl">Leverage <span class="flbl-h">×</span></div>
+            <div class="iw"><span class="ipfx" style="font-size:12px">×</span>
+              <input class="inp" id="c-mg" type="number" inputmode="decimal" placeholder="10" oninput="calc('c')">
+            </div>
+          </div>
+        </div>
+
+        <div class="tabox" id="c-ta" style="display:none">
+          <div>
+            <div class="ta-l">TRADE AMOUNT</div>
+            <div class="ta-eq" id="c-ta-eq"></div>
+          </div>
+          <div class="ta-v" id="c-ta-v"></div>
+        </div>
+
+        <div class="actrow">
+          <button class="abtn" onclick="save('c')">💾 Save Trade</button>
+          <button class="abtn abtn-r" onclick="reset('c')">↺ Reset</button>
+        </div>
+      </div>
+
+      <div id="res-c">
+        <div class="empty"><span class="eico">₿</span>Entry Price, Stop Loss,<br>Capital aur Leverage daalein</div>
+      </div>
+    </div>
+
+    <div id="hist-c" style="display:none">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="ctitle" style="margin:0"><span class="acc" style="background:#b39ddb"></span>CRYPTO HISTORY</div>
+          <button onclick="clearH('c')" style="font-family:var(--mono);font-size:10px;color:var(--red2);background:var(--rbg);border:1px solid var(--rbr);border-radius:7px;padding:5px 12px;cursor:pointer">Clear All</button>
+        </div>
+        <div id="hl-c"></div>
+      </div>
+    </div>
+
+  </div><!-- /scr-c -->
+
+</div><!-- /scroll-wrap -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="bni act" id="bn-calc" onclick="showTab('calc')">
+    <span class="bni-ico">📊</span>CALCULATOR
+  </div>
+  <div class="bni" id="bn-hist" onclick="showTab('hist')">
+    <span class="bni-ico">📋</span>HISTORY
+  </div>
+</div>
+
+<script>
+let mkt='s', ctab='calc';
+let dirs={s:'buy',c:'buy'};
+let modes={s:'price',c:'price'};
+let hists={s:[],c:[]};
+try{hists.s=JSON.parse(localStorage.getItem('tp_s')||'[]')}catch(e){}
+try{hists.c=JSON.parse(localStorage.getItem('tp_c')||'[]')}catch(e){}
+
+const g=id=>document.getElementById(id);
+const gv=id=>{const v=parseFloat(g(id).value);return isNaN(v)?0:v};
+
+function fmtN(n,ic,dec){
+  if(isNaN(n)||!isFinite(n))return ic?'$0':'₹0';
+  const d=dec!==undefined?dec:2;
+  const abs=Math.abs(n);
+  const neg=n<0?'-':'';
+  if(!ic){
+    if(abs>=1e7)return neg+'₹'+(abs/1e7).toFixed(2)+'Cr';
+    if(abs>=1e5)return neg+'₹'+(abs/1e5).toFixed(2)+'L';
+    return neg+'₹'+abs.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+  }
+  return neg+'$'+abs.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+
+function pnl(n,ic){
+  const abs=Math.abs(n);
+  const sym=ic?'$':'₹';
+  const sign=n>=0?'+':'-';
+  if(!ic&&abs>=1e5)return sign+'₹'+(abs/1e5).toFixed(2)+'L';
+  return sign+sym+abs.toLocaleString(ic?'en-US':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function toast(msg){
+  const t=g('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2200);
+}
+
+function switchMkt(m){
+  mkt=m;
+  g('scr-s').classList.toggle('show',m==='s');
+  g('scr-c').classList.toggle('show',m==='c');
+  g('tab-s').className='mtab'+(m==='s'?' sa':'');
+  g('tab-c').className='mtab'+(m==='c'?' ca':'');
+  g('scroll-wrap').scrollTop=0;
+  showTab(ctab);
+}
+
+function showTab(t){
+  ctab=t;
+  g('bn-calc').classList.toggle('act',t==='calc');
+  g('bn-hist').classList.toggle('act',t==='hist');
+  ['s','c'].forEach(m=>{
+    const cs=g('calc-'+m),hs=g('hist-'+m);
+    if(cs)cs.style.display=t==='calc'?'block':'none';
+    if(hs)hs.style.display=t==='hist'?'block':'none';
+  });
+  if(t==='hist')renderH(mkt);
+  g('scroll-wrap').scrollTop=0;
+}
+
+function setDir(m,d){
+  dirs[m]=d;
+  g(m+'-buy').className='bsbtn'+(d==='buy'?' bon':'');
+  g(m+'-sell').className='bsbtn'+(d==='sell'?' son':'');
+  const lbl=g(m+'-sl-lbl');
+  if(lbl)lbl.innerHTML='Stop Loss <span class="flbl-h">'+(d==='buy'?'BUY: SL entry se neeche':'SELL: SL entry se upar')+'</span>';
+  calc(m);
+}
+
+function setMode(m,mode){
+  modes[m]=mode;
+  g(m+'-mode-price').classList.toggle('act',mode==='price');
+  g(m+'-mode-pct').classList.toggle('act',mode==='pct');
+  g(m+'-price-fields').style.display=mode==='price'?'block':'none';
+  g(m+'-pct-fields').style.display=mode==='pct'?'block':'none';
+  g(m+'-sle').classList.remove('on');
+  calc(m);
+}
+
+function calc(m){
+  const ic=m==='c';
+  const en=gv(m+'-en'),cap=gv(m+'-cap'),mg=gv(m+'-mg');
+  const dir=dirs[m];
+  const mode=modes[m]||'price';
+
+  // Trade amount display
+  const tb=g(m+'-ta');
+  if(cap>0&&mg>0){
+    const ta=cap*mg;
+    tb.style.display='flex';
+    g(m+'-ta-eq').textContent=fmtN(cap,ic,2)+' × '+mg;
+    g(m+'-ta-v').textContent=fmtN(ta,ic,2);
+  } else tb.style.display='none';
+
+  const sle=g(m+'-sle');
+  sle.classList.remove('on');
+
+  // ── PERCENT MODE ──
+  if(mode==='pct'){
+    const slPct=gv(m+'-slpct');
+    const tgPct=gv(m+'-tgpct');
+    const rrbar=g(m+'-rrbar');
+
+    if(en>0&&slPct>0&&tgPct>0){
+      const dm=dir==='buy'?1:-1;
+      const slPrice=en*(1-dm*slPct/100);
+      const tgPrice=en*(1+dm*tgPct/100);
+      const rrRatio=(tgPct/slPct).toFixed(2);
+
+      rrbar.style.display='flex';
+      g(m+'-rrbar-sl').textContent='SL: '+fmtN(slPrice,ic)+' (-'+slPct+'%)';
+      g(m+'-rrbar-tg').textContent='TGT: '+fmtN(tgPrice,ic)+' (+'+tgPct+'%)';
+      g(m+'-rrbar-ratio').textContent='1:'+rrRatio+' RR';
+
+      if(!cap||!mg)return;
+      const tradeAmt=cap*mg;
+      const qty=Math.floor(tradeAmt/en);
+      if(qty<=0){
+        g('res-'+m).innerHTML='<div class="empty"><span class="eico">⚠️</span>Capital ya Margin badhaao,<br>quantity 0 aa rahi hai</div>';
+        return;
+      }
+      const rpu=Math.abs(en-slPrice);
+      const totalRisk=qty*rpu;
+      const totalProfit=qty*Math.abs(tgPrice-en);
+      const riskPct=(totalRisk/cap*100).toFixed(2);
+      const prob=calcProb(rpu,en,totalRisk,cap);
+      const q=getQ(prob);
+      const tc=['#00c896','#4e8cff','#ffb74d','#b39ddb'];
+
+      let h='';
+      // Summary
+      h+=`<div class="card">
+      <div class="ctitle"><span class="acc ag"></span>TRADE SUMMARY</div>
+      <div class="sumgrid">
+        <div class="si"><div class="si-l">QUANTITY</div><div class="si-v cb">${qty.toLocaleString()}</div></div>
+        <div class="si"><div class="si-l">TRADE AMOUNT</div><div class="si-v cb">${fmtN(tradeAmt,ic,2)}</div></div>
+        <div class="si"><div class="si-l">MAX LOSS</div><div class="si-v cr">${pnl(-totalRisk,ic)}</div></div>
+        <div class="si"><div class="si-l">TARGET PROFIT</div><div class="si-v cg">${pnl(totalProfit,ic)}</div></div>
+      </div></div>`;
+
+      // RR + Prices
+      h+=`<div class="card">
+      <div class="ctitle"><span class="acc ab"></span>RISK : REWARD</div>
+      <div class="metgrid">
+        <div class="met mr2"><div class="ml">STOP LOSS</div><div class="mv">${fmtN(slPrice,ic)}</div><div class="ms">-${slPct}% from entry</div></div>
+        <div class="met mg2"><div class="ml">TARGET</div><div class="mv">${fmtN(tgPrice,ic)}</div><div class="ms">+${tgPct}% from entry</div></div>
+        <div class="met mr2"><div class="ml">MAX LOSS</div><div class="mv">${fmtN(totalRisk,ic,2)}</div><div class="ms">${riskPct}% of capital</div></div>
+        <div class="met mg2"><div class="ml">MAX PROFIT</div><div class="mv">${fmtN(totalProfit,ic,2)}</div><div class="ms">${(totalProfit/cap*100).toFixed(2)}% of capital</div></div>
+      </div>
+      <div class="note" style="border-left-color:var(--green)">
+        RR Ratio: 1:${rrRatio} &nbsp;·&nbsp; Qty: ${qty} &nbsp;·&nbsp; SL ${slPct}% → Loss ${pnl(-totalRisk,ic)} &nbsp;·&nbsp; TGT ${tgPct}% → Profit ${pnl(totalProfit,ic)}
+      </div></div>`;
+
+      // SL + Target levels
+      h+=`<div class="card">
+      <div class="ctitle"><span class="acc ag"></span>SL & TARGET — ${dir.toUpperCase()}</div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--t3);margin-bottom:8px;padding:0 2px">
+        <span>LEVEL</span><span style="flex:1;margin:0 10px"></span><span style="min-width:80px;text-align:right">PRICE</span><span style="min-width:62px;text-align:right">P&L</span>
+      </div>
+      <div class="tlist">
+        <div class="slrow">
+          <span class="tbdg" style="background:rgba(240,79,90,.15);color:#ff6b6b">SL</span>
+          <div class="tbarbg"><div class="tbar" style="width:15%;background:#f04f5a"></div></div>
+          <span class="tprice" style="color:#ff6b6b">${fmtN(slPrice,ic)}</span>
+          <span class="tpnl" style="color:#ff6b6b">${pnl(-totalRisk,ic)}</span>
+        </div>
+        <div class="trow">
+          <span class="tbdg" style="background:#00c89622;color:#00c896">TGT</span>
+          <div class="tbarbg"><div class="tbar" style="width:100%;background:#00c896"></div></div>
+          <span class="tprice" style="color:#00c896">${fmtN(tgPrice,ic)}</span>
+          <span class="tpnl" style="color:#00c896">${pnl(totalProfit,ic)}</span>
+        </div>
+      </div></div>`;
+
+      // Probability
+      h+=`<div class="card">
+      <div class="ctitle"><span class="acc aa"></span>WIN PROBABILITY</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-bottom:4px;letter-spacing:.8px">ESTIMATED CHANCE</div>
+          <div style="font-family:var(--mono);font-size:28px;font-weight:600;color:${q.color}">${prob}%</div>
+        </div>
+        <span class="qpill ${q.cls}">${q.lbl}</span>
+      </div>
+      <div class="pb-bg"><div class="pb" style="width:${prob}%;background:${q.color}"></div></div>
+      <div class="pfacts">
+        <div class="pf"><span class="pfl">Risk of capital</span><span class="pfv" style="color:${parseFloat(riskPct)<=2?'#1de9b6':parseFloat(riskPct)<=5?'#ffb74d':'#ff6b6b'}">${riskPct}%</span></div>
+        <div class="pf"><span class="pfl">Reward of capital</span><span class="pfv" style="color:#1de9b6">${(totalProfit/cap*100).toFixed(2)}%</span></div>
+        <div class="pf"><span class="pfl">SL distance</span><span class="pfv">${slPct}%</span></div>
+        <div class="pf"><span class="pfl">RR Ratio</span><span class="pfv" style="color:${parseFloat(rrRatio)>=2?'#1de9b6':parseFloat(rrRatio)>=1?'#ffb74d':'#ff6b6b'}">1:${rrRatio}</span></div>
+      </div></div>`;
+
+      g('res-'+m).innerHTML=h;
+    } else {
+      rrbar.style.display='none';
+      g('res-'+m).innerHTML='<div class="empty"><span class="eico">'+(m==='s'?'📊':'₿')+'</span>Entry Price, SL% aur<br>Target% daalein</div>';
+    }
+    return;
+  }
+
+  // ── PRICE MODE (original logic) ──
+  const sl=gv(m+'-sl');
+
+  if(en>0&&sl>0){
+    if(dir==='buy'&&sl>=en){
+      sle.textContent='⚠ BUY trade: SL ('+fmtN(sl,ic)+') entry ('+fmtN(en,ic)+') se NEECHE hona chahiye';
+      sle.classList.add('on');
+    }
+    if(dir==='sell'&&sl<=en){
+      sle.textContent='⚠ SELL trade: SL ('+fmtN(sl,ic)+') entry ('+fmtN(en,ic)+') se UPAR hona chahiye';
+      sle.classList.add('on');
+    }
+  }
+
+  if(!en||!sl||!cap||!mg)return;
+  if(dir==='buy'&&sl>=en)return;
+  if(dir==='sell'&&sl<=en)return;
+
+  const tradeAmt = cap * mg;
+  const qty = Math.floor(tradeAmt/en);
+  if(qty<=0){
+    g('res-'+m).innerHTML='<div class="empty"><span class="eico">⚠️</span>Capital ya Margin badhaao,<br>quantity 0 aa rahi hai</div>';
+    return;
+  }
+  const rpu = Math.abs(en-sl);
+  const totalRisk = qty * rpu;
+  const riskPct=(totalRisk/cap*100).toFixed(2);
+  const dm=dir==='buy'?1:-1;
+
+  const prob=calcProb(rpu,en,totalRisk,cap);
+  const q=getQ(prob);
+  const tc=['#00c896','#4e8cff','#ffb74d','#b39ddb'];
+
+  let h='';
+
+  h+=`<div class="card">
+  <div class="ctitle"><span class="acc ag"></span>TRADE SUMMARY</div>
+  <div class="sumgrid">
+    <div class="si"><div class="si-l">QUANTITY</div><div class="si-v cb">${qty.toLocaleString()}</div></div>
+    <div class="si"><div class="si-l">TRADE AMOUNT</div><div class="si-v cb">${fmtN(tradeAmt,ic,2)}</div></div>
+    <div class="si"><div class="si-l">MAX LOSS</div><div class="si-v cr">${pnl(-totalRisk,ic)}</div></div>
+    <div class="si"><div class="si-l">WIN PROB</div><div class="si-v" style="color:${q.color}">${prob}%</div></div>
+  </div></div>`;
+
+  h+=`<div class="card">
+  <div class="ctitle"><span class="acc ab"></span>POSITION DETAILS</div>
+  <div class="metgrid">
+    <div class="met mb"><div class="ml">QUANTITY</div><div class="mv">${qty.toLocaleString()}</div><div class="ms">${fmtN(tradeAmt,ic,2)} ÷ ${fmtN(en,ic)}</div></div>
+    <div class="met mr2"><div class="ml">RISK / UNIT</div><div class="mv">${fmtN(rpu,ic)}</div><div class="ms">${(rpu/en*100).toFixed(2)}% price move</div></div>
+    <div class="met mr2"><div class="ml">MAX LOSS</div><div class="mv">${fmtN(totalRisk,ic,2)}</div><div class="ms">${riskPct}% of capital</div></div>
+    <div class="met ma"><div class="ml">MARGIN USED</div><div class="mv">${mg}×</div><div class="ms">${fmtN(cap,ic,2)} capital</div></div>
+  </div></div>`;
+
+  h+=`<div class="card">
+  <div class="ctitle"><span class="acc ag"></span>SL & TARGETS — ${dir.toUpperCase()}</div>
+  <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--t3);margin-bottom:8px;padding:0 2px">
+    <span>LEVEL</span><span style="flex:1;margin:0 10px"></span><span style="min-width:80px;text-align:right">PRICE</span><span style="min-width:62px;text-align:right">P&L</span>
+  </div>
+  <div class="tlist">
+    <div class="slrow">
+      <span class="tbdg" style="background:rgba(240,79,90,.15);color:#ff6b6b">SL</span>
+      <div class="tbarbg"><div class="tbar" style="width:15%;background:#f04f5a"></div></div>
+      <span class="tprice" style="color:#ff6b6b">${fmtN(sl,ic)}</span>
+      <span class="tpnl" style="color:#ff6b6b">${pnl(-totalRisk,ic)}</span>
+    </div>`;
+
+  [1,2,3,4].forEach((mult,i)=>{
+    const tPrice=en+dm*rpu*mult;
+    const tProfit=totalRisk*mult;
+    h+=`<div class="trow">
+      <span class="tbdg" style="background:${tc[i]}22;color:${tc[i]}">1:${mult}</span>
+      <div class="tbarbg"><div class="tbar" style="width:${[25,50,75,100][i]}%;background:${tc[i]}"></div></div>
+      <span class="tprice" style="color:${tc[i]}">${fmtN(tPrice,ic)}</span>
+      <span class="tpnl" style="color:${tc[i]}">${pnl(tProfit,ic)}</span>
+    </div>`;
+  });
+
+  h+=`</div>
+  <div class="note">Risk ${fmtN(totalRisk,ic,2)} → 1:1 = ${pnl(totalRisk,ic)} &nbsp;·&nbsp; 1:2 = ${pnl(totalRisk*2,ic)} &nbsp;·&nbsp; 1:3 = ${pnl(totalRisk*3,ic)} &nbsp;·&nbsp; 1:4 = ${pnl(totalRisk*4,ic)}</div>
+  </div>`;
+
+  h+=`<div class="card">
+  <div class="ctitle"><span class="acc aa"></span>WIN PROBABILITY</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+    <div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--t3);margin-bottom:4px;letter-spacing:.8px">ESTIMATED CHANCE</div>
+      <div style="font-family:var(--mono);font-size:28px;font-weight:600;color:${q.color}">${prob}%</div>
+    </div>
+    <span class="qpill ${q.cls}">${q.lbl}</span>
+  </div>
+  <div class="pb-bg"><div class="pb" style="width:${prob}%;background:${q.color}"></div></div>
+  <div class="pfacts">
+    <div class="pf"><span class="pfl">Risk of capital</span><span class="pfv" style="color:${parseFloat(riskPct)<=2?'#1de9b6':parseFloat(riskPct)<=5?'#ffb74d':'#ff6b6b'}">${riskPct}%</span></div>
+    <div class="pf"><span class="pfl">SL distance</span><span class="pfv">${(rpu/en*100).toFixed(2)}%</span></div>
+    <div class="pf"><span class="pfl">1:1 breakeven</span><span class="pfv">50% wins</span></div>
+    <div class="pf"><span class="pfl">1:2 breakeven</span><span class="pfv">33% wins</span></div>
+  </div></div>`;
+
+  g('res-'+m).innerHTML=h;
+}
+
+function calcProb(rpu,en,tr,cap){
+  let s=55;
+  const sp=rpu/en*100;
+  if(sp<0.5)s+=14;else if(sp<1)s+=9;else if(sp<2)s+=4;else if(sp>4)s-=8;
+  const rc=tr/cap*100;
+  if(rc<=1)s+=8;else if(rc<=3)s+=4;else if(rc>8)s-=8;
+  return Math.min(86,Math.max(28,Math.round(s)));
+}
+
+function getQ(p){
+  if(p>=65)return{lbl:'HIGH PROB',cls:'qh',color:'#1de9b6'};
+  if(p>=48)return{lbl:'MEDIUM PROB',cls:'qm',color:'#ffb74d'};
+  return{lbl:'LOW PROB',cls:'ql',color:'#ff6b6b'};
+}
+
+function save(m){
+  const ic=m==='c';
+  const en=gv(m+'-en'),sl=gv(m+'-sl'),cap=gv(m+'-cap'),mg=gv(m+'-mg');
+  const dir=dirs[m];
+  if(!en||!sl||!cap||!mg){toast('⚠ Pehle saari values daalein');return;}
+  if(dir==='buy'&&sl>=en){toast('⚠ SL galat hai');return;}
+  if(dir==='sell'&&sl<=en){toast('⚠ SL galat hai');return;}
+  const tradeAmt=cap*mg;
+  const qty=Math.floor(tradeAmt/en);
+  const rpu=Math.abs(en-sl);
+  const totalRisk=qty*rpu;
+  const dm=dir==='buy'?1:-1;
+  const sym=ic?'$':'₹';
+  const trade={
+    id:Date.now(),m,dir,sym,ic,
+    en:en.toFixed(2),sl:sl.toFixed(2),
+    t1:(en+dm*rpu).toFixed(2),
+    t2:(en+dm*rpu*2).toFixed(2),
+    t3:(en+dm*rpu*3).toFixed(2),
+    risk:totalRisk.toFixed(2),
+    p1:(totalRisk).toFixed(2),
+    p2:(totalRisk*2).toFixed(2),
+    qty,mg,cap:cap.toFixed(2),
+    date:new Date().toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'})
+  };
+  hists[m].unshift(trade);
+  if(hists[m].length>30)hists[m].pop();
+  try{localStorage.setItem('tp_'+m,JSON.stringify(hists[m]))}catch(e){}
+  toast('✅ Trade saved!');
+  if(ctab==='hist')renderH(m);
+}
+
+function renderH(m){
+  const el=g('hl-'+m);
+  if(!el)return;
+  const list=hists[m];
+  if(!list.length){
+    el.innerHTML='<div class="hempty">Koi saved trade nahi hai.<br>Calculator mein Save Trade dabao.</div>';
+    return;
+  }
+  el.innerHTML=list.map(t=>`<div class="hrow">
+    <div class="htop">
+      <span class="htag ${t.m==='s'?'hts':'htc'}">${t.m==='s'?'STOCK':'CRYPTO'}</span>
+      <span class="hbs ${t.dir==='buy'?'hbuy':'hsell'}">${t.dir==='buy'?'▲ BUY':'▼ SELL'}</span>
+      <span class="hdate">${t.date}</span>
+      <span class="hdel" onclick="delT('${t.m}',${t.id})">✕</span>
+    </div>
+    <div class="hchips">
+      <span class="hchip b">Entry ${t.sym}${t.en}</span>
+      <span class="hchip r">SL ${t.sym}${t.sl}</span>
+      <span class="hchip">T1 ${t.sym}${t.t1}</span>
+      <span class="hchip g">T2 ${t.sym}${t.t2}</span>
+      <span class="hchip g">T3 ${t.sym}${t.t3}</span>
+      <span class="hchip r">Loss ${t.sym}${t.risk}</span>
+      <span class="hchip g">1:2 +${t.sym}${t.p2}</span>
+      <span class="hchip">Qty ${t.qty} | ${t.mg}×</span>
+    </div>
+  </div>`).join('');
+}
+
+function delT(m,id){
+  hists[m]=hists[m].filter(t=>t.id!==id);
+  try{localStorage.setItem('tp_'+m,JSON.stringify(hists[m]))}catch(e){}
+  renderH(m);
+}
+
+function clearH(m){
+  if(!hists[m].length)return;
+  if(confirm('Saari history delete karein?')){
+    hists[m]=[];
+    try{localStorage.setItem('tp_'+m,'[]')}catch(e){}
+    renderH(m);
+  }
+}
+
+function reset(m){
+  ['en','sl','cap','mg','slpct','tgpct'].forEach(k=>{const el=g(m+'-'+k);if(el)el.value='';});
+  g(m+'-ta').style.display='none';
+  g(m+'-sle').classList.remove('on');
+  const rrbar=g(m+'-rrbar');if(rrbar)rrbar.style.display='none';
+  setDir(m,'buy');
+  setMode(m,'price');
+  g('res-'+m).innerHTML='<div class="empty"><span class="eico">'+(m==='s'?'📊':'₿')+'</span>Values daalein,<br>results yahan aayenge</div>';
+  toast('↺ Reset ho gaya');
+}
+
+showTab('calc');
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js')
+      .then(()=>console.log('SW registered'))
+      .catch(e=>console.log('SW error',e));
+  });
+}
+</script>
+</body>
+</html>
